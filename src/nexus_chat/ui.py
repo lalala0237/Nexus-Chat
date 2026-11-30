@@ -88,7 +88,7 @@ class ChatInterface:
             self.create_new_session(None)
 
         return main_box
-
+"""
     # ================= 设置窗口逻辑 =================
     def open_settings(self, widget):
         if self.settings_window is not None:
@@ -175,6 +175,115 @@ class ChatInterface:
         self.settings_window.show()
 
         # 打开设置时，禁用主界面的设置按钮
+        self.settings_button.enabled = False
+"""
+        # ================= 设置窗口逻辑（双端兼容·最终版） =================
+    def open_settings(self, widget):
+        # 【修复1】平台判断（self 没有 main_window，统一走 self.app.main_window）
+        self._is_mobile = toga.platform.current_platform in ('android', 'ios')
+
+        # 已存在则唤醒
+        if self.settings_window is not None:
+            if self._is_mobile:
+                self.app.main_window.content = self.settings_window  # 移动端：重新盖回去
+            else:
+                self.settings_window.show()                          # 桌面端：直接显示
+            self.settings_button.enabled = False
+            return
+
+        # 【修复2】移动端用全屏 Box 当"伪窗口"，桌面端保持原生 Window
+        if self._is_mobile:
+            self._orig_content = self.app.main_window.content        # 备份主界面，供 close 恢复
+            self.settings_window = toga.Box(
+                style=Pack(direction=COLUMN, background_color='white', flex=1)
+            )
+        else:
+            self.settings_window = toga.Window(title='Nexus AI Settings', size=(450, 550))
+
+        # --- API 配置区 ---（以下组件构建与原代码完全一致，未改动）
+        self.api_key_input = toga.PasswordInput(
+            placeholder='Enter your API Key...',
+            style=Pack(flex=1, margin=(0, 0, 10, 0), padding=5)
+        )
+        self.api_url_input = toga.TextInput(
+            placeholder='Enter API Base URL...',
+            style=Pack(flex=1, margin=(0, 0, 10, 0), padding=5)
+        )
+        self.model_input = toga.TextInput(
+            placeholder='Enter model name (e.g., gpt-3.5-turbo)...',
+            style=Pack(flex=1, margin=(0, 0, 10, 0), padding=5)
+        )
+        apply_button = toga.Button(
+            'Apply Settings',
+            on_press=self.apply_settings,
+            style=Pack(margin=(10, 0, 0, 0), align_items=CENTER, padding=(5, 20))
+        )
+
+        # --- 数据管理区 ---
+        clear_button = toga.Button(
+            '🗑️ Clear Current Chat',
+            on_press=self.clear_current_chat,
+            style=Pack(margin=(20, 0, 10, 0), padding=(5, 20), background_color='#f44336', color='white')
+        )
+        delete_box = toga.Box(style=Pack(direction=ROW, margin=(10, 0, 0, 0)))
+        self.session_selection = toga.Selection(
+            style=Pack(flex=1, margin=(0, 5, 0, 0), padding=5)
+        )
+        self.update_session_selection()
+        delete_button = toga.Button(
+            'Delete Session',
+            on_press=self.delete_selected_session,
+            style=Pack(margin=(0, 0, 0, 0), padding=(5, 15), background_color='#d32f2f', color='white')
+        )
+        delete_box.add(self.session_selection)
+        delete_box.add(delete_button)
+
+        # --- 历史版本区 ---
+        self.version_display = toga.MultilineTextInput(
+            readonly=True,
+            placeholder='Click "Check for Updates" to see version history.',
+            style=Pack(flex=1, margin=(20, 0, 10, 0), padding=5, height=120)
+        )
+        check_update_button = toga.Button(
+            '📜 Check for Updates',
+            on_press=self.check_for_updates,
+            style=Pack(margin=(10, 0, 0, 0), align_items=CENTER, padding=(5, 20))
+        )
+        version_box = toga.Box(
+            children=[check_update_button, self.version_display],
+            style=Pack(direction=COLUMN, margin=(10, 0, 0, 0))
+        )
+
+        # 显式关闭按钮，底部 margin 防遮挡
+        close_button = toga.Button(
+            'Close Window',
+            on_press=self.close_settings,
+            style=Pack(margin=(20, 0, 20, 0), align_items=CENTER, padding=(5, 20))
+        )
+
+        settings_box = toga.Box(
+            children=[
+                self.api_key_input,
+                self.api_url_input,
+                self.model_input,
+                apply_button,
+                clear_button,
+                delete_box,
+                version_box,
+                close_button
+            ],
+            style=Pack(direction=COLUMN, margin=15)
+        )
+
+        # 【修复3】挂载/显示分支：移动端套 ScrollContainer 防小屏遮挡底部按钮
+        if self._is_mobile:
+            scroll_view = toga.ScrollContainer(content=settings_box, style=Pack(flex=1))
+            self.settings_window.add(scroll_view)        # Box 用 .add()
+            self.app.main_window.content = self.settings_window  # 覆盖主界面
+        else:
+            self.settings_window.content = settings_box
+            self.settings_window.show()
+
         self.settings_button.enabled = False
 
     # ================= 【新增】检查更新逻辑 =================
