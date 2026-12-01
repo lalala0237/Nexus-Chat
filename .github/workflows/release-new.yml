@@ -198,18 +198,18 @@ jobs:
           fi
           
           cat << EOF > version.json
-      {
-        "version": "$VERSION",
-        "tag_name": "$TAG",
-        "is_prerelease": $IS_PRE,
-        "release_page": "https://github.com/$REPO/releases/tag/$TAG",
-        "downloads": {
-          "windows": "https://github.com/$REPO/releases/download/$TAG/Nexus-Chat-Windows-v$VERSION.msi",
-          "macos": "https://github.com/$REPO/releases/download/$TAG/Nexus-Chat-MacOS-v$VERSION.dmg",
-          "android": "https://github.com/$REPO/releases/download/$TAG/Nexus-Chat-Android-v$VERSION.apk"
-        }
-      }
-      EOF
+          {
+            "version": "$VERSION",
+            "tag_name": "$TAG",
+            "is_prerelease": $IS_PRE,
+            "release_page": "https://github.com/$REPO/releases/tag/$TAG",
+            "downloads": {
+              "windows": "https://github.com/$REPO/releases/download/$TAG/Nexus-Chat-Windows-v$VERSION.msi",
+              "macos": "https://github.com/$REPO/releases/download/$TAG/Nexus-Chat-MacOS-v$VERSION.dmg",
+              "android": "https://github.com/$REPO/releases/download/$TAG/Nexus-Chat-Android-v$VERSION.apk"
+            }
+          }
+          EOF
 
       # 7. 生成带注释的 version_history.json (使用 jq 安全合并)
       - name: Generate version_history.json
@@ -235,25 +235,25 @@ jobs:
           # 使用 jq 安全地合并新旧 JSON，并添加注释头
           {
             cat << 'HEADER'
-      // ====================================================================
-      //  Nexus Chat - 版本发布历史记录文件 (Version Release History)
-      // ====================================================================
-      //
-      //  【文件用途】
-      //    本文件完整记录了 Nexus Chat 项目自首次发布以来的所有版本发布信息。
-      //    供客户端「历史版本」页面展示，以及版本回溯、问题排查使用。
-      //
-      //  【文件维护方式】
-      //    本文件由 GitHub Actions 自动化工作流 (release.yml) 在每次成功构建
-      //    并创建 Release 后自动更新。请勿手动编辑本文件，手动修改将在下次
-      //    自动发布时被覆盖。
-      //
-      //  【文件格式说明】
-      //    - 文件顶部的 "//" 开头行为注释，不会被 JSON 解析器读取。
-      //    - 主体部分为一个 JSON 数组，包含按时间倒序排列的版本对象。
-      //
-      // ====================================================================
-      HEADER
+          // ====================================================================
+          //  Nexus Chat - 版本发布历史记录文件 (Version Release History)
+          // ====================================================================
+          //
+          //  【文件用途】
+          //    本文件完整记录了 Nexus Chat 项目自首次发布以来的所有版本发布信息。
+          //    供客户端「历史版本」页面展示，以及版本回溯、问题排查使用。
+          //
+          //  【文件维护方式】
+          //    本文件由 GitHub Actions 自动化工作流 (release.yml) 在每次成功构建
+          //    并创建 Release 后自动更新。请勿手动编辑本文件，手动修改将在下次
+          //    自动发布时被覆盖。
+          //
+          //  【文件格式说明】
+          //    - 文件顶部的 "//" 开头行为注释，不会被 JSON 解析器读取。
+          //    - 主体部分为一个 JSON 数组，包含按时间倒序排列的版本对象。
+          //
+          // ====================================================================
+          HEADER
             
             # 核心合并逻辑：
             # 1. 读取旧历史 (// [])
