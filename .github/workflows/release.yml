@@ -1,4 +1,4 @@
-name: Build and Release Nexus-Chat
+name: Build and Release Nexus-Chat (New)
 
 on:
   workflow_dispatch:
