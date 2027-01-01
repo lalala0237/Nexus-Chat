@@ -1,6 +1,6 @@
 # Nexus Chat Release Notes
 
-## Unreleased
+## 1.0.0rc6 (1 Jan 2027)
 
 * Fix Windows freeze when checking for updates: avoid `platform.system()` (WMI) on the GUI thread.
 * Build the Windows MSI as a per-machine installer to avoid Windows Installer Error 1926 / Error 5 when uninstalling from a secondary drive.
