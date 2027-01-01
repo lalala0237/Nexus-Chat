@@ -1,6 +1,5 @@
 import json
 import os
-import platform
 import re
 import sys
 import time
@@ -114,7 +113,12 @@ def normalize_history(data) -> list:
 
 
 def current_platform_key() -> str:
-    """返回 downloads 字典使用的平台键：windows/macos/android/linux。"""
+    """返回 downloads 字典使用的平台键：windows/macos/android/linux。
+
+    只依赖 sys.platform，不要调用 platform.system()：
+    在 Windows 上 platform.system() 可能走 WMI 查询，可能阻塞主线程数秒甚至更久，
+    从而让 Toga 的 GUI 事件循环连同所有窗口一起卡死。
+    """
     if (
         sys.platform == "android"
         or hasattr(sys, "getandroidapilevel")
@@ -122,14 +126,13 @@ def current_platform_key() -> str:
     ):
         return "android"
 
-    system = platform.system().lower()
-    if sys.platform == "darwin" or system == "darwin":
+    if sys.platform == "darwin":
         return "macos"
-    if sys.platform.lower().startswith("win") or system.startswith("win"):
+    if sys.platform.lower().startswith("win"):
         return "windows"
-    if "android" in system:
-        return "android"
-    return "linux"
+    if sys.platform.startswith("linux"):
+        return "linux"
+    return "unknown"
 
 
 class UpdateManager:

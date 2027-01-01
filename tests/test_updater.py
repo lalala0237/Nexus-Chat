@@ -92,3 +92,19 @@ def test_fetch_version_history_normalizes_entries(monkeypatch):
 
     entries = asyncio.run(manager.fetch_version_history())
     assert entries[0]["version"] == "1.0.0"
+
+
+def test_current_platform_key_never_calls_platform_system(monkeypatch):
+    import platform
+
+    def fail(*args, **kwargs):
+        raise AssertionError("platform.system() must not be called")
+
+    monkeypatch.setattr(platform, "system", fail)
+    assert updater.current_platform_key() in {
+        "windows",
+        "macos",
+        "android",
+        "linux",
+        "unknown",
+    }

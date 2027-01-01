@@ -1,5 +1,10 @@
 # Nexus Chat Release Notes
 
+## Unreleased
+
+* Fix Windows freeze when checking for updates: avoid `platform.system()` (WMI) on the GUI thread.
+* Build the Windows MSI as a per-machine installer to avoid Windows Installer Error 1926 / Error 5 when uninstalling from a secondary drive.
+
 ## 1.0.0rc5 (1 Jan 2027)
 
 * Fix `ui.py` syntax error that made the app impossible to import.

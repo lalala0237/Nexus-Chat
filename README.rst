@@ -48,6 +48,15 @@ Configuration files
   (the app sets mode ``0600`` on POSIX systems).
 * ``~/.nexus_chat_history.json`` -- chat sessions and messages.
 
+Windows installer
+-----------------
+
+The Windows MSI is built as a per-machine installer, so installing or
+uninstalling requires administrator privileges. This avoids Windows Installer
+Error 1926 / Error 5, which can occur when a per-user MSI uninstalls from a
+secondary NTFS drive (rollback files under ``<Drive>:\Config.Msi`` cannot have
+their security set).
+
 Releases
 --------
 

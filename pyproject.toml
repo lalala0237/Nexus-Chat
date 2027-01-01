@@ -166,6 +166,10 @@ flatpak_sdk = "org.gnome.Sdk"
 requires = [
     "toga-winforms~=0.5.0",
 ]
+# Install per-machine (elevated). Per-user MSI installs on secondary NTFS
+# drives (e.g. E:\) can hit Windows Installer Error 1926 / Error 5 when
+# uninstalling because Config.Msi rollback files cannot have their ACLs set.
+system_installer = true
 
 # Mobile deployments
 [tool.briefcase.app.nexus_chat.iOS]
