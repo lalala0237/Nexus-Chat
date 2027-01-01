@@ -1,5 +1,15 @@
 # Nexus Chat Release Notes
 
+## 1.0.0rc4 (1 Jan 2027)
+
+* Fix `ui.py` syntax error that made the app impossible to import.
+* Fix settings window lifecycle on desktop and mobile.
+* Persist API settings and send multi-turn conversation context.
+* Fix version history parsing and wire the update checker into the UI.
+* Remove TLS verification bypass.
+* Consolidate the duplicate release workflows and align asset/URL naming.
+* Add tests and run them in CI before building.
+
 ## 0.0.1 (29 Jun 2026)
 
 * Initial release

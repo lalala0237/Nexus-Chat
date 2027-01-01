@@ -80,3 +80,7 @@ venv/
 # 系统文件
 .DS_Store
 Thumbs.db
+
+# Test artifacts
+.pytest_cache/
+pytest-of-*/
